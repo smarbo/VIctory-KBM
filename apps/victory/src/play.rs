@@ -53,6 +53,12 @@ const FSR_FILES: [&str; 2] = ["amd_fidelityfx_loader_dx12.dll", "amd_fidelityfx_
 /// The settings the title is started with (`scripts\play-foxhound.ps1` has
 /// the same, with what each is for).
 const SETTINGS: &[(&str, &str)] = &[
+    // Hybrid keyboard/mouse input is on for the standalone release EXE too.
+    // F2 controls capture; these do not change the upstream renderer.
+    ("VICTORY_KBM_GTA", "1"),
+    ("VICTORY_MOUSE_SENS", "1"),
+    ("VICTORY_MOUSE_CAPTURE", "1"),
+    ("VICTORY_MOUSE_WARP", "1"),
     // Submission and copy machinery
     ("VICTORY_THIN", "1"),
     ("VICTORY_JOIN_PARTS", "8"),

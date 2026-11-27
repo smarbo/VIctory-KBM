@@ -469,8 +469,13 @@ impl Hub {
         let hub = Hub::new(source, one_pad());
         hub.poll();
         std::thread::spawn(move || {
+            // More frequent mouse samples reduce the delay from cursor motion
+            // to the emulated stick. Keep upstream's interval without hybrid input.
+            let period = if cfg!(windows) && std::env::var_os("VICTORY_KBM_GTA").is_some_and(|v| v == "1") {
+                Duration::from_millis(4)
+            } else { POLL };
             loop {
-                std::thread::sleep(POLL);
+                std::thread::sleep(period);
                 hub.poll();
             }
         });

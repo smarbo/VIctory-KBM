@@ -73,15 +73,17 @@ struct Look { x: f32, y: f32 }
 
 impl Look {
     fn step(&mut self, dx: i64, dy: i64, dt: Duration) -> (f32, f32) {
-        let secs = dt.as_secs_f32().clamp(0.001, 0.25);
-        let decay = 0.5_f32.powf(secs / 0.018);
-        let old_decay = 0.5_f32.powf(secs / 0.045);
-        let scale = 0.022 * sensitivity() * (1.0 - decay) / (1.0 - old_decay);
+        // Treat each cursor delta as a velocity. The old per-poll impulse and
+        // 18 ms half-life made quick direction changes feel delayed, and its
+        // gain changed when the poll thread missed a wake-up.
+        let secs = dt.as_secs_f32().clamp(0.001, 0.05);
+        let keep = (-secs / 0.004).exp();
+        let scale = 0.05 * sensitivity() * (0.008 / secs);
         let sign = if invert_y() { 1.0 } else { -1.0 };
-        self.x = (self.x * decay + dx as f32 * scale).clamp(-1.0, 1.0);
-        self.y = (self.y * decay + dy as f32 * scale * sign).clamp(-1.0, 1.0);
-        if dx == 0 && self.x.abs() < 0.015 { self.x = 0.0; }
-        if dy == 0 && self.y.abs() < 0.015 { self.y = 0.0; }
+        self.x = (self.x * keep + dx as f32 * scale * (1.0 - keep)).clamp(-1.0, 1.0);
+        self.y = (self.y * keep + dy as f32 * scale * sign * (1.0 - keep)).clamp(-1.0, 1.0);
+        if dx == 0 && self.x.abs() < 0.01 { self.x = 0.0; }
+        if dy == 0 && self.y.abs() < 0.01 { self.y = 0.0; }
         (self.x, self.y)
     }
 }
@@ -165,5 +167,16 @@ mod tests {
         assert!(right > 0.3 && up > 0.15);
         for _ in 0..5 { look.step(0, 0, period); }
         assert!(look.x < right * 0.25);
+    }
+    #[test]
+    fn mouse_stick_has_similar_speed_at_different_poll_intervals() {
+        let mut fast = Look::default();
+        let mut slow = Look::default();
+        for _ in 0..12 { fast.step(2, 0, Duration::from_millis(4)); }
+        for _ in 0..6 { slow.step(4, 0, Duration::from_millis(8)); }
+        assert!((fast.x - slow.x).abs() < 0.02);
+        let before = fast.x;
+        fast.step(-2, 0, Duration::from_millis(4));
+        assert!(fast.x < before * 0.5);
     }
 }

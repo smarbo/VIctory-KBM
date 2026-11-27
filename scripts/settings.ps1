@@ -2,18 +2,54 @@
 param(
     [ValidateSet('Show', 'Export', 'Import', 'Reset')][string]$Action = 'Show',
     [string]$Code,
+    [string]$SettingsFile,
     [switch]$PreviewOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$file = Join-Path $root 'victory-settings.txt'
+$menuSource = Join-Path $root 'crates\victory-gpu\src\host\menu.rs'
+$file = if ($SettingsFile) { $SettingsFile }
+    elseif (Test-Path -LiteralPath $menuSource) { Join-Path $root 'victory-settings.txt' }
+    else { Join-Path $env:LOCALAPPDATA 'victory\victory-settings.txt' }
 
 function Get-Schema {
     # Keep the share format in step with the F1 menu's actual choices.
     $schema = @{}
-    $menu = Join-Path $root 'crates\victory-gpu\src\host\menu.rs'
-    foreach ($line in Get-Content -LiteralPath $menu) {
+    if (-not (Test-Path -LiteralPath $menuSource)) {
+        # Release ZIP has only the EXE and this script. Mirror the exact F1
+        # choices at upstream commit 0f0ada1 for portable share codes.
+        $schema = @{
+            VICTORY_MENU_DLSS = @('quality','balanced','performance','dlaa','off')
+            VICTORY_MENU_FRAMEGEN = @('0','2','3','4','5','6')
+            VICTORY_MENU_FG_TYPE = @('auto','dlss','fsr')
+            VICTORY_MENU_FPS = @('1000','120','60','30')
+            VICTORY_FPS_LINE = @('1','0')
+            VICTORY_PANEL = @('0','1')
+            VICTORY_FULLSCREEN = @('','1')
+            VICTORY_MOUSE_CAPTURE = @('','1')
+            VICTORY_IME_ENGLISH = @('','1')
+            VICTORY_MENU_CONSOLE = @('series-x','series-s')
+            VICTORY_MENU_RES = @('1440','1080to1440','4k')
+            VICTORY_DLSS_PRESET = @('','k','j','m','l')
+            VICTORY_AMBIENT = @('0.8','1','0.5','')
+            VICTORY_AMBIENT_SPECULAR = @('1','')
+            VICTORY_AMBIENT_AIR = @('1.5','1','2','')
+            VICTORY_BVH_BUILDER = @('','1')
+            VICTORY_WATER_LIGHT = @('','1')
+            VICTORY_LEAVE_OUT = @('02384a60fda6f2d0,731a39171b568298','')
+            VICTORY_EARLY_DEPTH = @('1','')
+            VICTORY_WC_NO_BACK = @('1','')
+            VICTORY_SOFT_VIEWS = @('copies','')
+            VICTORY_TEXTURE_NO_WAIT = @('1','')
+            VICTORY_RELAY = @('2','1','0')
+            VICTORY_CARD_STEPS = @('2','1','0')
+            VICTORY_INDIRECT_BATCH = @('2','1','0')
+            VICTORY_CARD_BUFFERS_MIN_KB = @('64','1024')
+            VICTORY_PORT_CONSTANTS = @('','1')
+        }
+    }
+    else { foreach ($line in Get-Content -LiteralPath $menuSource) {
         if ($line -notmatch 'Item \{ var: "(VICTORY_[A-Z0-9_]+)", label: "[^"]+", values: (.+), live: (true|false) \},') { continue }
         $name = $Matches[1]
         $source = $Matches[2]
@@ -21,7 +57,7 @@ function Get-Schema {
         if ($source -eq 'UNSET_ON') { $schema[$name] = @('', '1'); continue }
         if ($source -eq 'STAGES') { $schema[$name] = @('2', '1', '0'); continue }
         $schema[$name] = @([regex]::Matches($source, '\("([^"]*)",\s*"[^"]*"\)') | ForEach-Object { $_.Groups[1].Value })
-    }
+    } }
     $schema['VICTORY_MFG_UNLOCKER'] = @('', '1')
     $schema['VICTORY_KBM_GTA'] = @('0', '1')
     $schema['VICTORY_MOUSE_WARP'] = @('0', '1')

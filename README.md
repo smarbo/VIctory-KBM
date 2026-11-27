@@ -1,4 +1,63 @@
-# VIctory on NVIDIA
+# KBM Victory Belobug
+
+An NVIDIA VIctory build with Belobug-style keyboard and mouse controls. The
+game renderer, DLSS, frame generation, and all F1 setting choices come from
+[`trustno1-coder/VIctory-NVIDIA`](https://github.com/trustno1-coder/VIctory-NVIDIA)
+commit `0f0ada1`. This fork changes the input layer and the F3 stats display.
+It contains no game files or third-party DLSS/FSR DLLs.
+
+## Get started
+
+Download `victory.exe` from this repository's Releases page. Put it beside
+your own `game_scarlett_master.exe` and run it. The EXE enables the hybrid
+controls itself; Rust and PowerShell are unnecessary for the release EXE.
+It offers to download NVIDIA's files on first start if DLSS is unavailable.
+Settings and downloads go under `%LOCALAPPDATA%\victory`.
+
+To launch a game stored elsewhere, run this in PowerShell (adjust both paths):
+
+```powershell
+& 'C:\Path\To\victory.exe' play 'D:\Games\MyDump\game_scarlett_master.exe'
+```
+
+**Mouse look:** F2 or backtick locks/unlocks the cursor. Escape, P, F1, or
+losing focus releases it. Movement becomes right-stick movement. The input
+polls every 4 ms when this hybrid mode is active and uses a short 4 ms filter
+to reduce delay while keeping stick output steady. `VICTORY_MOUSE_SENS` in
+the saved settings file controls sensitivity (default `1`, range `0.1` to
+`20` in the sharing tool). The game still decides its own stick dead zone and
+camera acceleration.
+
+| Keyboard or mouse | Xbox control |
+| --- | --- |
+| W / A / S / D | Left stick |
+| Mouse while locked; I / J / K / L | Right stick |
+| Left / right mouse button | RT / LT |
+| Middle mouse, C, Caps Lock, H | Right stick press |
+| Ctrl | Left stick press |
+| Shift or Enter / Space or X / R or Backspace / F | A / X / B / Y |
+| Tab / Q | LB / RB |
+| Arrow keys; E / M / Z / G | D-pad (right / up / down / left for E / M / Z / G) |
+| Escape or P / V | Menu / View |
+
+F1 opens the upstream settings menu with **all its original choices and
+actions**. F3 toggles the Belobug-style stats panel. For share codes, download
+`settings.ps1` alongside the EXE and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\settings.ps1 -Action Export
+powershell -ExecutionPolicy Bypass -File .\settings.ps1 -Action Import
+```
+
+Imports preview changes and require typing `APPLY` before they save. The tool
+backs up the previous settings file. See [HYBRID.md](HYBRID.md) for source
+build and PowerShell launch details. This fork retains the upstream
+GPL-3.0-or-later [license](LICENSE) and attribution.
+
+## Upstream NVIDIA notes
+
+The following guide is retained from the upstream NVIDIA project. Its
+first-person account of development and measurements describes that project.
 
 > **Reporting a problem?** Please attach **both** logs from the run that went
 > wrong. Without them we can only guess. Paste `%LOCALAPPDATA%` into the address
@@ -42,8 +101,7 @@
 
 **The easy way: one file, nothing to build**
 
-1. Download `victory.exe` from the
-   [latest release](https://github.com/trustno1-coder/VIctory-NVIDIA/releases/latest).
+1. Download `victory.exe` from this repository's latest release.
 2. Put it into the folder of **your own dump** of the title's Xbox Series
    build v1.0.2.1, next to `game_scarlett_master.exe`.
 3. Double-click it. Windows may say the publisher is unknown (the file is not
@@ -108,10 +166,10 @@ Install [Rust](https://rustup.rs) and the
 with "Desktop development with C++", then in PowerShell:
 
 ```powershell
-git clone https://github.com/trustno1-coder/VIctory-NVIDIA
-cd VIctory-NVIDIA
+git clone https://github.com/smarbo/KBM-Victory-Belobug
+cd KBM-Victory-Belobug
 .\Get-NVIDIA-DLSS.cmd
-powershell -ExecutionPolicy Bypass -File scripts\play-nvidia.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
+powershell -ExecutionPolicy Bypass -File scripts\play-hybrid.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
 ```
 
 Put the path to **your** `game_scarlett_master.exe` in the last line. The

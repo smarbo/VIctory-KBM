@@ -2,8 +2,9 @@
 
 Based on upstream `trustno1-coder/VIctory-NVIDIA` commit `0f0ada1`. The game
 renderer, shaders, DLSS and frame generation are from that commit. The F1 menu
-keeps every upstream setting and action. The F3 stats box uses the earlier
-Belobug dashboard artwork; the upstream frame notice remains in place.
+keeps every upstream setting and action. Its footer points to this fork. The
+F3 stats box uses the earlier Belobug dashboard artwork; the upstream frame
+notice remains in place.
 
 The repository's ignored `victory-settings.txt` was copied from the user's
 working upstream release. It selects Series X, 1080p to 1440p, DLSS Balanced,
@@ -25,7 +26,10 @@ defaults. No game files are modified.
 
 F2 or backtick toggles captured mouse look. Escape, P, focus loss, or F1
 releases it. `VICTORY_MOUSE_SENS` in the settings file controls sensitivity
-(default 1); `VICTORY_MOUSE_INVERT_Y=1` inverts the vertical axis.
+(default 1); `VICTORY_MOUSE_INVERT_Y=1` inverts the vertical axis. Hybrid
+input samples every 4 ms and maps mouse velocity to the right stick through a
+short 4 ms filter. This avoids extra interpolation delay while smoothing
+between samples.
 
 | Keyboard or mouse | Xbox control |
 | --- | --- |
@@ -58,6 +62,8 @@ preview before a file is changed:
 The import accepts only settings shown by the upstream F1 menu and the hybrid
 input options. It backs up the current file before applying changes. Changes
 take effect on the next launch. The tool does not copy game files or paths.
+The release ZIP includes `settings.ps1`; next to a standalone EXE it reads
+`%LOCALAPPDATA%\victory\victory-settings.txt`, where the EXE saves F1 choices.
 
 The latest release's menu includes its own mouse capture setting. Keep
 **MOUSE CAPTURE** on for F2 mouse look; the hybrid launcher uses it only while
