@@ -3856,6 +3856,7 @@ pub(crate) mod indirects;
 mod font;
 mod menu;
 mod panel;
+mod panel_belobug;
 mod place;
 mod send;
 pub(crate) use send::{goes_as_words, words_under};
@@ -9248,7 +9249,7 @@ struct Presenter {
     meter: Meter,
     composer: Option<crate::compose::Composer>,
     /// The numbers panel (F3), in every build.
-    panel: panel::Panel,
+    panel: panel_belobug::Panel,
     /// What the card does for frame generation, for the first seconds.
     notice: panel::Notice,
     /// The F1 settings menu.
@@ -10153,7 +10154,7 @@ impl Host {
                 hwnd,
                 meter: Meter::new(),
                 composer: None,
-                panel: panel::Panel::new(),
+                panel: panel_belobug::Panel::new(),
                 notice: panel::Notice::new(),
                 menu: menu::Menu::new(),
             })

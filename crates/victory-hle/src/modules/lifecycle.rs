@@ -96,6 +96,8 @@ pub extern "system" fn UnregisterAppConstrainedChangeNotification(registration: 
 
 /// The window procedure a title window had before ours.
 const TITLE_PROC: PCWSTR = w!("victory.wndproc");
+/// Ask the window thread to apply the F2 mouse capture state.
+pub(super) const WM_GTA_CAPTURE: u32 = wm::WM_APP + 0x51;
 
 /// Fullscreen, the English keyboard and the mouse capture are asked for
 /// (`=1`, or the F1 menu): left unset, the window and input stay as before.
@@ -350,7 +352,7 @@ fn hook(hwnd: HWND) {
         if wm::GetParent(hwnd).is_null() {
             fullscreen(hwnd);
             english_input();
-            capture_mouse(hwnd, true);
+            capture_mouse(hwnd, !super::gameinput::gta::enabled() || super::gameinput::gta::cursor_locked());
         }
     }
 }
@@ -364,10 +366,14 @@ extern "system" fn window_proc(
     if message == wm::WM_SETFOCUS {
         english_input();
     }
+    if message == WM_GTA_CAPTURE {
+        capture_mouse(hwnd, super::gameinput::gta::cursor_locked());
+        return 0;
+    }
     match message {
         wm::WM_KILLFOCUS | wm::WM_NCDESTROY => capture_mouse(hwnd, false),
-        wm::WM_ACTIVATE => capture_mouse(hwnd, wparam & 0xffff != wm::WA_INACTIVE as usize),
-        wm::WM_SETFOCUS | wm::WM_MOVE | wm::WM_SIZE => capture_mouse(hwnd, true),
+        wm::WM_ACTIVATE => capture_mouse(hwnd, wparam & 0xffff != wm::WA_INACTIVE as usize && (!super::gameinput::gta::enabled() || super::gameinput::gta::cursor_locked())),
+        wm::WM_SETFOCUS | wm::WM_MOVE | wm::WM_SIZE => capture_mouse(hwnd, !super::gameinput::gta::enabled() || super::gameinput::gta::cursor_locked()),
         _ => {}
     }
     // A user close (close button, Alt+F4, window or taskbar menu); a

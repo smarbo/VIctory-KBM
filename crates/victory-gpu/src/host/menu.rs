@@ -200,7 +200,7 @@ fn fps_line() -> Option<String> {
         return None;
     }
     // The stats panel has that corner (F3), and says the same.
-    if super::panel::shown().load(Ordering::Relaxed) {
+    if super::panel_belobug::shown().load(Ordering::Relaxed) {
         return None;
     }
     let fps = f64::from(super::METER_FPS_TENTHS.load(Ordering::Relaxed)) / 10.0;
@@ -448,7 +448,7 @@ impl Menu {
             // Off (0) or the frames shown for each one rendered, from the next present on.
             "VICTORY_MENU_FRAMEGEN" => crate::streamline::set_framegen(value.parse().unwrap_or(0)),
             "VICTORY_FPS_LINE" => fps_line_on().store(value != "0", Ordering::Relaxed),
-            "VICTORY_PANEL" => super::panel::shown().store(value == "1", Ordering::Relaxed),
+            "VICTORY_PANEL" => super::panel_belobug::shown().store(value == "1", Ordering::Relaxed),
             _ => {}
         }
     }
