@@ -1,4 +1,4 @@
-# KBM Victory Belobug
+# VIctory-KBM
 
 An NVIDIA VIctory build with Belobug-style keyboard and mouse controls. The
 game renderer, DLSS, frame generation, and all F1 setting choices come from
@@ -166,8 +166,8 @@ Install [Rust](https://rustup.rs) and the
 with "Desktop development with C++", then in PowerShell:
 
 ```powershell
-git clone https://github.com/smarbo/KBM-Victory-Belobug
-cd KBM-Victory-Belobug
+git clone https://github.com/smarbo/VIctory-KBM
+cd VIctory-KBM
 .\Get-NVIDIA-DLSS.cmd
 powershell -ExecutionPolicy Bypass -File scripts\play-hybrid.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
 ```
